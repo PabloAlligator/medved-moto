@@ -11,8 +11,6 @@ export function initShowroom(section) {
   const canvas = section.querySelector('.showroom__canvas');
   const panels = new Map([...section.querySelectorAll('[data-category]')].map(panel => [panel.dataset.category, panel]));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia('(hover: none) and (pointer: coarse)');
-  const introVideo = section.querySelector('.hero__video');
   let sequence;
   let scroll;
   let observer;
@@ -20,7 +18,6 @@ export function initShowroom(section) {
   let visible = false;
   let startupTimer;
   let firstFrame = true;
-  let cancelDeferredScene;
 
   function renderCategory(frame, aspect = 16 / 9) {
     const id = aspect < 1 ? showroomCategories[portraitCategoryIndex(frame / (showroomMedia.count - 1))].id : showroomCategoryAt(frame);
@@ -35,7 +32,6 @@ export function initShowroom(section) {
   }
 
   function showPanorama() {
-    cancelDeferredScene?.();
     clearTimeout(startupTimer);
     observer?.disconnect();
     scroll?.destroy();
@@ -52,8 +48,6 @@ export function initShowroom(section) {
   }
 
   function loadScene() {
-    cancelDeferredScene?.();
-    if (sequence || section.dataset.mode !== 'motion') return;
     firstFrame = true;
     startupTimer = setTimeout(showPanorama, 15000);
     // Сшитая из кадров Topaz панорама исключает загрузку/декодирование на скролле.
@@ -69,27 +63,6 @@ export function initShowroom(section) {
     scroll = connectScroll(section, stage, progress => sequence.update(progress), { useScrollTrigger: false });
   }
 
-  function prepareScene() {
-    // На телефоне сначала даём браузеру подготовить видео. Если предзагрузка
-    // запрещена браузером, запускаем панораму при фактическом воспроизведении.
-    if (!mobile.matches || !introVideo || introVideo.readyState >= 4 || introVideo.error || section.dataset.intro !== 'waiting') {
-      loadScene();
-      return;
-    }
-    const ready = () => loadScene();
-    introVideo.addEventListener('canplaythrough', ready);
-    introVideo.addEventListener('playing', ready);
-    introVideo.addEventListener('error', ready);
-    stage.addEventListener('showroom:need-scene', ready);
-    cancelDeferredScene = () => {
-      introVideo.removeEventListener('canplaythrough', ready);
-      introVideo.removeEventListener('playing', ready);
-      introVideo.removeEventListener('error', ready);
-      stage.removeEventListener('showroom:need-scene', ready);
-      cancelDeferredScene = undefined;
-    };
-  }
-
   function start() {
     if (reduced.matches || !window.ResizeObserver || !canvas.getContext('2d', { alpha: false })) {
       showPanorama();
@@ -101,7 +74,7 @@ export function initShowroom(section) {
     renderCategory(0);
     // Загружаем единую текстуру заранее, не блокируя первый экран.
     if (visible || !window.IntersectionObserver) {
-      prepareScene();
+      loadScene();
       return;
     }
     observer = new IntersectionObserver(entries => {
@@ -109,7 +82,7 @@ export function initShowroom(section) {
       observer.disconnect();
       observer = undefined;
       visible = true;
-      prepareScene();
+      loadScene();
     }, { rootMargin: '1000px 0px' });
     observer.observe(stage);
   }

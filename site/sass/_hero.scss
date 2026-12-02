@@ -84,34 +84,3 @@
   .hero[data-phase='inside'] .hero__return { object-position: 19% center; }
 }
 @media (prefers-reduced-motion: reduce) { .hero[data-state='returning'] { transition: none; } }
-
-/* Мобильный пролёт: сохраняем исходное кадрирование, перемещаем видеослой через transform. */
-@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
-  .showroom[data-mode='motion'] .hero__video,
-  .showroom[data-mode='motion'] .hero__return {
-    left: 50%;
-    right: auto;
-    width: calc(var(--showroom-height) * 1.774074074);
-    max-width: none;
-    object-position: center;
-    transform: translateX(-50%);
-    transition: transform 1.65s ease;
-  }
-  .showroom[data-mode='motion'] .hero[data-phase='inside'] .hero__video,
-  .showroom[data-mode='motion'] .hero[data-phase='inside'] .hero__return {
-    object-position: center;
-    transform: translateX(calc(-19% - 31vw));
-  }
-  .hero[data-state='playing'] .hero__video,
-  .hero[data-state='returning'] .hero__return {
-    will-change: transform;
-  }
-}
-/* Только во время пролёта: не пересчитываем размытие поверх каждого видеокадра. */
-@media (hover: none) and (pointer: coarse) {
-  html[data-intro-video-active] .site-header:not(.site-header--menu-open):not(.site-header--search-open) .site-header__bar {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: rgb(19 23 28 / 48%);
-  }
-}

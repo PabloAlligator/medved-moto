@@ -11,51 +11,15 @@ export function initIntroHero(hero) {
   const control = hero.querySelector('.hero__play');
   const explore = hero.querySelector('.hero__explore');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia('(hover: none) and (pointer: coarse)');
-  const root = document.documentElement;
   const overlay = [...stage.querySelectorAll('.showroom__title,.showroom__panels,.showroom__footer')];
   let raf = 0, timer = 0, pending = false, done = false;
-  let frameWatch = null;
   let lastWheel = -Infinity, wheelLocked = false, touchY = null, touchConsumed = false, touchAtStart = false;
   let returning = false;
   const atStart = () => Math.abs(section.getBoundingClientRect().top) < 3;
   const hideLabels = () => overlay.forEach(el => {el.inert = true; el.setAttribute('aria-hidden','true');});
   const motion = () => section.dataset.mode === 'motion';
-  // Обновляем фазу только при её изменении, а не при каждом кадре.
-  function setPhase(phase) {
-    if (hero.dataset.phase !== phase) hero.dataset.phase = phase;
-  }
-  function prepareReverse() {
-    if (!reverse || reverse.hasAttribute('src') || !reverse.dataset.src) return;
-    reverse.preload = 'metadata';
-    reverse.src = reverse.dataset.src;
-  }
-  // Видеокадры, а не частота обновления экрана, управляют фазами ролика.
-  function stopFrameWatch() {
-    if (!frameWatch) return;
-    const { media, id, native } = frameWatch;
-    frameWatch = null;
-    if (native) media.cancelVideoFrameCallback(id);
-    else cancelAnimationFrame(id);
-  }
-  function watchFrames(media, update) {
-    stopFrameWatch();
-    const native = typeof media.requestVideoFrameCallback === 'function' && typeof media.cancelVideoFrameCallback === 'function';
-    const schedule = () => {
-      const watch = { media, id: 0, native };
-      frameWatch = watch;
-      const next = () => {
-        if (frameWatch !== watch) return;
-        frameWatch = null;
-        if (!media.paused && update()) schedule();
-      };
-      watch.id = native ? media.requestVideoFrameCallback(next) : requestAnimationFrame(next);
-    };
-    if (!media.paused && update()) schedule();
-  }
   function setState(state) {
     hero.dataset.state = state;
-    root.toggleAttribute('data-intro-video-active', mobile.matches && ['starting','playing','arriving','returning-prep','returning'].includes(state));
     control.hidden = !['playing','paused','blocked'].includes(state);
     control.textContent = state === 'playing' ? 'Пауза' : 'Воспроизвести';
     control.setAttribute('aria-label', state === 'playing' ? 'Приостановить видео' : 'Воспроизвести видео');
@@ -63,10 +27,8 @@ export function initIntroHero(hero) {
   function finish() {
     if (done) return;
     done = true;
-    clearTimeout(timer); cancelAnimationFrame(raf); stopFrameWatch();
+    clearTimeout(timer); cancelAnimationFrame(raf);
     setState('complete'); video.pause();
-    stage.dispatchEvent(new Event('showroom:need-scene'));
-    if (motion() && !reduced.matches) prepareReverse();
     section.dataset.intro = 'showroom';
     hero.hidden = true;
     overlay.forEach(el => {el.inert = false; el.removeAttribute('aria-hidden');});
@@ -74,21 +36,20 @@ export function initIntroHero(hero) {
   // Возврат запускается отдельным жестом в нулевой позиции шоурума.
   function restorePoster() {
     if (!returning) return;
-    clearTimeout(timer); cancelAnimationFrame(raf); stopFrameWatch();
+    clearTimeout(timer); cancelAnimationFrame(raf);
     returning = false; done = false; pending = false;
     reverse?.pause();
     video.pause(); video.currentTime = 0;
     if (reverse) reverse.currentTime = 0;
-    setPhase('outside');
+    hero.dataset.phase = 'outside';
     setState('poster');
   }
   function returnOutside() {
     if (!done || returning || !motion() || reduced.matches || !atStart()) return;
     returning = true;
-    clearTimeout(timer); cancelAnimationFrame(raf); stopFrameWatch();
-    prepareReverse();
+    clearTimeout(timer); cancelAnimationFrame(raf);
     section.dataset.intro = 'waiting'; hideLabels();
-    setPhase('inside');
+    hero.dataset.phase = 'inside';
     setState('returning-prep'); hero.hidden = false;
     // Дожидаемся, пока сглаженное положение Canvas достигнет начала ряда.
     const started = performance.now();
@@ -110,24 +71,23 @@ export function initIntroHero(hero) {
   reverse?.addEventListener('playing', () => {
     if (!returning) return;
     setState('returning');
-    watchFrames(reverse, () => {
-      if (!returning) return false;
-      if (reverse.currentTime >= arrivalTime - 2) setPhase('outside');
-      return true;
-    });
+    const update = () => {
+      if (!returning) return;
+      if (reverse.currentTime >= arrivalTime - 2) hero.dataset.phase = 'outside';
+      raf = requestAnimationFrame(update);
+    };
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(update);
   });
   reverse?.addEventListener('ended', restorePoster);
   reverse?.addEventListener('error', restorePoster);
   function arrive() {
     if (done || hero.dataset.state === 'arriving') return;
-    cancelAnimationFrame(raf); stopFrameWatch();
+    cancelAnimationFrame(raf);
     if (!motion() || reduced.matches) { finish(); return; }
     if (!canvas.classList.contains('ready')) {
       pending = true;
       video.pause();
       // Не открываем пустую сцену: ждём готовую текстуру или штатный fallback.
-      stage.dispatchEvent(new Event('showroom:need-scene'));
-      clearTimeout(timer);
       timer = setTimeout(finish, 16000);
       return;
     }
@@ -139,10 +99,10 @@ export function initIntroHero(hero) {
     timer = setTimeout(finish, 850);
   }
   function tick() {
-    if (done || video.paused) return false;
-    setPhase(video.currentTime >= 2 ? 'inside' : 'outside');
-    if (video.currentTime >= arrivalTime) { arrive(); return false; }
-    return true;
+    if (done || video.paused) return;
+    hero.dataset.phase = video.currentTime >= 2 ? 'inside' : 'outside';
+    if (video.currentTime >= arrivalTime) { arrive(); return; }
+    raf = requestAnimationFrame(tick);
   }
   async function play() {
     if (done || returning || pending || ['starting','playing','arriving'].includes(hero.dataset.state)) return;
@@ -154,10 +114,9 @@ export function initIntroHero(hero) {
   }
   video.addEventListener('playing', () => {
     if (done || hero.dataset.state === 'arriving') return;
-    setState('playing'); watchFrames(video, tick);
+    setState('playing'); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
   });
   video.addEventListener('pause', () => {
-    if (frameWatch?.media === video) stopFrameWatch();
     if (!done && !pending && hero.dataset.state === 'playing') setState('paused');
   });
   video.addEventListener('ended', arrive);
@@ -221,13 +180,12 @@ export function initIntroHero(hero) {
   });
   // При перезагрузке посреди каталога и прямой ссылке не блокируем навигацию.
   const bypass = () => {
-    if (!done && motion() && ((mobile.matches ? section.getBoundingClientRect().top < -3 : !atStart()) || (location.hash && location.hash !== '#categories'))) finish();
+    if (!done && motion() && (!atStart() || (location.hash && location.hash !== '#categories'))) finish();
   };
   window.addEventListener('scroll', bypass, {passive:true});
   window.addEventListener('pageshow', bypass);
   window.addEventListener('hashchange', bypass);
   setState('poster');
-  if (!mobile.matches) prepareReverse();
   section.dataset.intro = 'waiting';
   overlay.forEach(el => {el.inert = true; el.setAttribute('aria-hidden','true');});
   if (reduced.matches) {

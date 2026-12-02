@@ -79,7 +79,7 @@ async function loadVideo(video, url, progress) {
 export async function preloadExperience(config, video, reduced, onProgress) {
   const mobile = matchMedia('(max-width: 700px)').matches;
   const source = mobile ? config.media.mobile : config.media.desktop;
-  const count = reduced ? 0 : Math.min(source.count, mobile ? 8 : 16);
+  const count = reduced ? 0 : Math.min(source.count, mobile ? 24 : 48);
   const urls = [config.media.poster, config.media.revealed];
   for (let i = 0; i < count; i++) urls.push(source.path + String(i).padStart(4, '0') + '.webp');
   // Weighted resource readiness: video bytes and successfully loaded images.
@@ -87,7 +87,15 @@ export async function preloadExperience(config, video, reduced, onProgress) {
   let images = 0, videoFraction = 0;
   const videoWeight = reduced ? 0 : 70;
   const update = () => onProgress(Math.floor(videoFraction * videoWeight + images / urls.length * (100 - videoWeight)));
-  const jobs = urls.map(async (url) => { await loadImage(url); images++; update(); });
+  let next = 0;
+  const jobs = Array.from({ length: Math.min(urls.length, mobile ? 4 : 6) }, async () => {
+    while (next < urls.length) {
+      const url = urls[next++];
+      await loadImage(url);
+      images++;
+      update();
+    }
+  });
   if (!reduced) jobs.push(loadVideo(video, config.media.reveal, (fraction) => { videoFraction = fraction; update(); }));
   const results = await Promise.allSettled(jobs);
   const failed = results.find((result) => result.status === 'rejected');

@@ -11,6 +11,7 @@ export function initMotion(config, reduced) {
   const copy = $('chapter-copy');
   let active = -1;
   let progress = 0;
+  let targetProgress = 0;
   let sequence = null;
   let driver = null;
   const chapters = [{ label: 'Общий вид' }, ...config.chapters];
@@ -72,10 +73,18 @@ export function initMotion(config, reduced) {
     const source = mobile ? config.media.mobile : config.media.desktop;
     $('motion-fallback').src = source.path + '0000.webp';
     sequence = new FrameSequence(canvas, source, { mobile, onStatus: text => { $('load-status').textContent = text; } });
+    sequence.prefetch(sceneProgress(targetProgress));
     sequence.update(sceneProgress(progress));
   }
   query.addEventListener('change', start);
-  driver = connectScroll(section, stage, render);
+  driver = connectScroll(section, stage, render, {
+    useScrollTrigger: false,
+    smoothing: 95,
+    onTarget: p => {
+      targetProgress = p;
+      sequence?.prefetch(sceneProgress(p));
+    },
+  });
   $('explore-next').addEventListener('click', () => driver.jump(Math.min(1, Math.max(OVERVIEW_HOLD + .005, progress + .1))));
   start();
 }

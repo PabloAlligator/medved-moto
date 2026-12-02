@@ -1,13 +1,25 @@
 import { clamp } from './math.js';
 
-export function connectScroll(section, stage, onProgress, { useScrollTrigger = true } = {}) {
+export function connectScroll(section, stage, onProgress, { useScrollTrigger = true, smoothing = 0, onTarget = () => {} } = {}) {
   let raf = 0;
   let trigger;
+  let current;
+  let previousTime;
   const range = () => Math.max(1, section.offsetHeight - stage.offsetHeight);
   const top = () => section.getBoundingClientRect().top;
-  const read = () => {
+  const read = (time) => {
     raf = 0;
-    onProgress(clamp(-top() / range()));
+    const target = clamp(-top() / range());
+    onTarget(target);
+    if (current === undefined || !smoothing) current = target;
+    else {
+      const dt = Math.min(50, Math.max(1, time - (previousTime ?? time - 16.7)));
+      current += (target - current) * (1 - Math.exp(-dt / smoothing));
+      if (Math.abs(target - current) < .0005) current = target;
+    }
+    previousTime = time;
+    onProgress(current);
+    if (current !== target) raf = requestAnimationFrame(read);
   };
   const schedule = () => {
     if (!raf) raf = requestAnimationFrame(read);

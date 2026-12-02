@@ -1,7 +1,6 @@
 import { fitRect, frameAt } from './math.js';
 
-const nearby = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 8, -8, 10, -10];
-const mobileNearby = nearby.slice(0, 13);
+
 
 export class FrameSequence {
   constructor(canvas, source, {
@@ -24,7 +23,11 @@ export class FrameSequence {
     this.cache = new Map();
     this.pending = new Set();
     this.failed = new Set();
-    this.limit = mobile ? 16 : 30;
+    this.limit = mobile ? 24 : 60;
+    this.concurrency = mobile ? 4 : 6;
+    this.lookAhead = mobile ? 14 : 38;
+    this.lookBehind = mobile ? 6 : 18;
+    this.destination = 0;
     this.target = 0;
     this.direction = 1;
     this.last = -1;
@@ -52,6 +55,10 @@ export class FrameSequence {
     this.pump();
   }
 
+  prefetch(progress) {
+    this.destination = frameAt(progress, this.source.count);
+  }
+
   draw() {
     if (this.dead || !this.cache.size || !this.ctx || !this.width || !this.height) return;
 
@@ -61,6 +68,11 @@ export class FrameSequence {
     let distance = best === -1 ? Infinity : Math.abs(best - this.target);
     for (const frame of this.cache.keys()) {
       const gap = Math.abs(frame - this.target);
+      // Не перескакиваем за целевой кадр и не возвращаемся назад
+      // при догрузке соседних кадров во время движения в одном направлении.
+      if (this.last !== -1 && (this.target >= this.last
+        ? frame < this.last || frame > this.target
+        : frame > this.last || frame < this.target)) continue;
       if (gap < distance) {
         best = frame;
         distance = gap;
@@ -91,11 +103,21 @@ export class FrameSequence {
     this.onStatus('');
   }
 
+  wantedFrames() {
+    const frames = [this.target, this.target + this.direction, this.target + 2 * this.direction];
+    // Сначала соседние кадры и точка назначения, затем непрерывный буфер.
+    frames.push(this.destination, this.destination + this.direction);
+    for (let i = 1; i <= this.lookAhead; i++) {
+      frames.push(this.target + i * this.direction);
+      if (i <= this.lookBehind) frames.push(this.target - i * this.direction);
+    }
+    return [...new Set(frames)].filter(frame => frame >= 0 && frame < this.source.count);
+  }
+
   pump() {
     if (this.dead) return;
-    for (const offset of this.mobile ? mobileNearby : nearby) {
-      if (this.pending.size >= 4) break;
-      const frame = this.target + offset * this.direction;
+    for (const frame of this.wantedFrames()) {
+      if (this.pending.size >= this.concurrency) break;
       if (frame < 0 || frame >= this.source.count || this.cache.has(frame)
         || this.pending.has(frame) || this.failed.has(frame)) continue;
       this.load(frame);
@@ -124,11 +146,12 @@ export class FrameSequence {
         this.pending.delete(frame);
         this.cache.set(frame, image);
         if (this.cache.size > this.limit) {
-          let farthest = this.target;
+          const wanted = new Set(this.wantedFrames());
+          let farthest = -1;
           let distance = -1;
           for (const cached of this.cache.keys()) {
             if (cached === this.last) continue;
-            const gap = Math.abs(cached - this.target);
+            const gap = Math.abs(cached - this.target) + (wanted.has(cached) ? 0 : this.source.count);
             if (gap > distance) {
               farthest = cached;
               distance = gap;
@@ -145,8 +168,8 @@ export class FrameSequence {
         this.pump();
       };
 
-      // Для шоурума ждём декодирования вне цикла отрисовки.
-      if (Number.isFinite(this.maxFrameGap) && image.decode) image.decode().then(ready, failed);
+      // Декодируем кадр до помещения в кеш.
+      if (image.decode) image.decode().then(ready, failed);
       else ready();
     };
     image.src = this.source.path + String(frame).padStart(4, '0') + '.webp';

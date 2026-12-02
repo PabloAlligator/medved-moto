@@ -1,0 +1,86 @@
+/* Hero: композиция утверждённого референса, поверх оригинального видео. */
+.hero { position: relative; isolation: isolate; overflow: hidden; width: 100%; height: 100vh; height: 100svh; background: #181818; --hero-gutter: var(--home-gutter); color: #fff; }
+.hero__media, .hero__shade { position: absolute; inset: 0; pointer-events: none; }
+.hero__media { z-index: 0; }
+.hero__poster, .hero__video, .hero__return { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.hero__video, .hero__return { opacity: 0; }
+.hero[data-state="playing"] .hero__video, .hero[data-state="paused"] .hero__video, .hero[data-state="arriving"] .hero__video { opacity: 1; }
+.hero__shade { z-index: 1; background: linear-gradient(0deg, #080808df 0%, #08080892 17%, #08080824 41%, transparent 64%); transition: opacity .65s ease; }
+.hero[data-phase="inside"] .hero__shade, .hero[data-state="complete"] .hero__shade { opacity: .43; }
+.hero__content {
+  position: absolute;
+  z-index: 3;
+  left: max(var(--hero-gutter), env(safe-area-inset-left));
+  right: max(var(--hero-gutter), env(safe-area-inset-right));
+  bottom: max(var(--space-8), calc(env(safe-area-inset-bottom) + var(--space-4)));
+  display: grid;
+  gap: var(--space-6);
+  pointer-events: none;
+}
+.hero__title { transition: opacity .65s ease, transform .65s ease; text-shadow: 0 2px 24px #0005; }
+.hero__title h1 { font-size: clamp(38px, 5.1vw, 92px); font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 1.02; letter-spacing: -.04em; }
+.hero__title h1 span { display: block; }
+.hero__description { margin-top: var(--space-4); font-size: clamp(15px, 1.25vw, 22px); line-height: 1.4; font-weight: 400; color: #f0ece9; }
+.hero[data-phase="inside"] .hero__title, .hero[data-state="complete"] .hero__title { opacity: 0; transform: translateY(14px); }
+.hero__actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); pointer-events: none; }
+.hero__entry { display: flex; align-items: center; gap: var(--space-4); }
+.hero__explore, .hero__play { pointer-events: auto; }
+.hero__explore { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--space-2) var(--space-4); color: #fff; font-size: clamp(13px, 1vw, 16px); font-weight: 700; white-space: nowrap; background: #c8141b; border-radius: 7px; transition: background .2s ease, transform .2s ease; }
+@media (hover: hover) and (pointer: fine) { .hero__explore:hover { color: #fff; background: #a90c12; } }
+.hero__explore:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.hero__hint { display: inline-flex; align-items: center; gap: var(--space-2); padding-left: var(--space-4); min-height: 32px; border-left: 1px solid #ffffff50; color: #f0ece9; font-size: clamp(12px, 1vw, 15px); font-weight: 400; }
+.hero__mouse { display: inline-block; flex: 0 0 18px; width: 18px; height: 27px; border: 1.5px solid #fff; border-radius: 14px; position: relative; }
+.hero__mouse::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 6px; background: #fff; border-radius: 3px; transform: translateX(-50%); }
+.hero__hint-mobile { display: none; }
+.hero[data-state="playing"] .hero__entry, .hero[data-state="starting"] .hero__entry, .hero[data-state="paused"] .hero__entry { visibility: hidden; }
+.hero__play { min-height: 44px; padding: 0 15px; color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .06em; background: #14141466; border: 1px solid #ffffff50; border-radius: 2px; transition: background .2s ease; }
+@media (hover: hover) and (pointer: fine) { .hero__play:hover { color: #fff; background: #141414b3; } }
+.hero__play[hidden] { display: none; }
+/* На мобильном при проигрывании не показываем паузу; запуск при сбое остаётся доступен. */
+@media (max-width: 1080px) { .hero[data-state="playing"] .hero__play { display: none; } }
+@media (max-width: 1080px) {
+  .hero__content { bottom: max(var(--space-4), calc(env(safe-area-inset-bottom) + var(--space-4))); gap: var(--space-4); }
+  .hero__title h1 { font-size: clamp(32px, 9.5vw, 64px); }
+  .hero__description { font-size: 15px; margin-top: var(--space-3); max-width: 34ch; }
+  .hero__shade { background: linear-gradient(0deg, #080808ed, #0808089c 28%, transparent 69%); }
+  .hero__entry { align-items: flex-start; flex-direction: column; gap: var(--space-3); }
+  .hero__hint { border: 0; padding: 0; min-height: 24px; font-size: 12px; }
+  .hero__mouse { width: 15px; flex-basis: 15px; height: 23px; }
+  .hero__hint-desktop { display: none; }
+  .hero__hint-mobile { display: inline; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero__content { bottom: max(var(--space-3), env(safe-area-inset-bottom)); gap: var(--space-3); }
+  .hero__title h1 { font-size: clamp(28px, 4.5vw, 48px); }
+  .hero__description { font-size: 14px; margin-top: var(--space-2); }
+  .hero__entry { flex-direction: row; align-items: center; }
+}
+/* Единая сцена: вступление поверх готовой панорамы, без второго viewport. */
+.hero[hidden] { display: none !important; }
+.showroom[data-mode='motion'] .hero { position: absolute; inset: 0; height: 100%; z-index: 4; }
+.showroom[data-mode='motion'][data-intro='waiting'] .showroom__title,
+.showroom[data-mode='motion'][data-intro='waiting'] .showroom__panels,
+.showroom[data-mode='motion'][data-intro='waiting'] .showroom__footer { visibility: hidden; opacity: 0; }
+.showroom[data-mode='motion'][data-intro='showroom'] .showroom__title,
+.showroom[data-mode='motion'][data-intro='showroom'] .showroom__panels,
+.showroom[data-mode='motion'][data-intro='showroom'] .showroom__footer { animation: showroom-labels-in .45s ease both; }
+@keyframes showroom-labels-in { from { opacity: 0; } to { opacity: 1; } }
+.hero[data-state='arriving'] { opacity: 0; transition: opacity .8s cubic-bezier(.4,0,.2,1); pointer-events: none; }
+.hero[data-state='arriving'] .hero__title, .hero[data-state='arriving'] .hero__actions { opacity: 0; pointer-events: none; }
+.hero[data-state='playing'] .hero__explore { visibility: hidden; }
+@media (orientation: portrait) {
+  .hero__video { transition: object-position 1.65s ease; }
+  .hero[data-phase='inside'] .hero__video { object-position: 19% center; }
+}
+@media (prefers-reduced-motion: reduce) { .hero[data-state='arriving'] { transition: none; } }
+
+/* Возврат из первой категории: тот же экран, обратный пролёт без перемотки MP4. */
+.hero[data-state='returning-prep'] { opacity: 0; pointer-events: none; }
+.hero[data-state='returning'] { opacity: 1; transition: opacity .65s ease; pointer-events: none; }
+.hero[data-state='returning-prep'] .hero__return, .hero[data-state='returning'] .hero__return { opacity: 1; }
+.hero[data-state='returning-prep'] .hero__actions, .hero[data-state='returning'] .hero__actions { visibility: hidden; }
+@media (orientation: portrait) {
+  .hero__return { object-position: center; transition: object-position 1.65s ease; }
+  .hero[data-phase='inside'] .hero__return { object-position: 19% center; }
+}
+@media (prefers-reduced-motion: reduce) { .hero[data-state='returning'] { transition: none; } }

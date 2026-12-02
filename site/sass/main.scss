@@ -1,0 +1,28 @@
+@use 'tokens';
+@use 'base';
+@use 'presentation';
+@use 'overview';
+@include base.shared-buttons;
+
+@include base.shared-header;
+@include base.shared-footer;
+@include base.mobile-actions;
+
+/* The shared header and exclusive presentation use the same page gutters. */
+body[data-slug] {
+  --gutter: var(--home-gutter);
+  --presentation-left: max(var(--home-gutter), env(safe-area-inset-left));
+  --presentation-right: max(var(--home-gutter), env(safe-area-inset-right));
+}
+/* Presentation controls are not a second site header. Keep them below the common bar. */
+body[data-slug] .presentation-header { top: max(96px, calc(env(safe-area-inset-top) + 90px)); display: flex; justify-content: space-between; }
+body[data-slug] .overview-copy { top: clamp(144px, 18vh, 185px); }
+body[data-slug]:not([data-intro-state="complete"]) [data-component="footer"] { display: none; }
+body[data-intro-state="playing"] .site-header:not(:focus-within) { visibility: hidden; opacity: 0; pointer-events: none; }
+@media (max-width: 1080px) { body[data-slug] .presentation-header { top: max(80px, calc(env(safe-area-inset-top) + 74px)); } body[data-slug] .overview-copy { top: 126px; } }
+@media (max-height: 520px) { body[data-slug] .presentation-header { top: 76px; } body[data-slug] .overview-copy { top: 116px; } }
+@media (max-width: 1080px) {
+  body:has(.mobile-actions.is-visible) .stage__bottom { right: max(84px, calc(env(safe-area-inset-right) + 76px)); }
+  body:has(.mobile-actions.is-visible) .overview-details { bottom: max(150px, 22%); }
+  body:has(.mobile-actions.is-visible) .load-status { bottom: 140px; }
+}

@@ -1,0 +1,13 @@
+import { sitePath } from '../paths.js';
+import { presentations } from './presentations.js';
+const stn = presentations.demo;
+// OXO остаётся в коллекции независимо от вступительной сцены.
+const oxo = { id: 'oxo-venom-250', brand: 'OXO', model: 'VENOM 250', poster: sitePath('/site/images/home/oxo-venom-250.webp'), specs: [['Объём двигателя', '249,9', 'см³'], ['Мощность', '21', 'л. с.'], ['Сухая масса', '115', 'кг']], description: 'Эндуро для активных маршрутов и бездорожья.' }; 
+// demoPrice — только макетная цена. Подтверждённая цена и остатки хранятся отдельно.
+export const collection = Object.freeze([
+  { id: 'stn-g8-pro', brand: 'STN', title: 'G8 PRO', category: 'Эндуро', image: sitePath('/site/images/home/collection/stn-g8.webp'), imageType: 'cutout', specs: [ ['Двигатель', '279', 'см³'], ['Мощность', '28', 'л. с.'], ['Масса', '122', 'кг'] ], presentation: sitePath('/exclusive/demo'), description: 'Кинематографичная презентация STN G8 PRO. Параметры взяты из действующей конфигурации презентации и требуют подтверждения перед продажей.', price: null, demoPrice: 329900, stock: null },
+  { id: oxo.id, brand: oxo.brand, title: oxo.model, category: 'Эндуро', image: oxo.poster, imageType: 'cutout', specs: oxo.specs.map(([label, value, unit], i) => [i === 0 ? 'Двигатель' : label, value, unit]), description: oxo.description, price: null, demoPrice: 199900, stock: null },
+  { id: 'bse-z8-twin', brand: 'BSE', title: 'Z8 Twin Grey/Red', category: 'Эндуро / кросс', image: sitePath('/site/images/home/collection/bse-z8.webp'), imageType: 'reference', specs: [['Двигатель','300','см³'],['Мощность','36','л. с.'],['Масса','125','кг']], description: 'Модель BSE Z8 Twin Grey/Red. Иллюстрация и параметры из предоставленного референса; комплектацию необходимо уточнить.', price: null, demoPrice: 389900, stock: null },
+  { id: 'bse-t5-black', brand: 'BSE', title: 'T5 Black Twister', category: 'Эндуро / кросс', image: sitePath('/site/images/home/collection/bse-t5.webp'), imageType: 'reference', specs: [['Двигатель','300','см³'],['Мощность','27','л. с.'],['Масса','114','кг']], description: 'Модель BSE T5 Black Twister. Иллюстрация и параметры из предоставленного референса; комплектацию необходимо уточнить.', price: null, demoPrice: 279900, stock: null },
+  { id: 'kayo-t1-300', brand: 'KAYO', title: 'T1 300', category: 'Эндуро', image: sitePath('/site/images/home/kayo-t1-300.webp'), imageType: 'cutout', specs: [['Двигатель','271','см³'],['Мощность','24','л. с.'],['Масса','119','кг']], description: 'Универсальный эндуро PR300 с колёсами 21/18 и ПТС. Характеристики из существующей конфигурации модели; комплектацию необходимо уточнить.', price: null, demoPrice: 249900, stock: null }
+]);

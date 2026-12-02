@@ -1,0 +1,240 @@
+/* Exclusive overview — the first frame of the second video is a real scene. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+body[data-intro-state="complete"] .reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .55s ease, visibility 0s linear .55s;
+}
+.experience:focus { outline: none; }
+.presentation-header {
+  position: absolute;
+  z-index: 5;
+  top: max(16px, env(safe-area-inset-top));
+  left: var(--presentation-left);
+  right: var(--presentation-right);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.presentation-header__link {
+  justify-self: start;
+  padding: 8px 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  transition: color .2s ease;
+}
+.presentation-header__link:last-child { justify-self: end; }
+.overview-copy, .overview-details, .chapter-copy {
+  transition: opacity .32s ease, visibility .32s ease, transform .32s ease;
+}
+.overview-copy {
+  position: absolute;
+  top: clamp(76px, 10.5vh, 132px);
+  left: 50%;
+  width: min(800px, 82%);
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 20px #000b;
+}
+.overview-copy h1 {
+  font-size: clamp(32px, 4vw, 60px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.05;
+}
+.overview-copy p {
+  max-width: 580px;
+  margin: 13px auto 0;
+  font-size: clamp(14px, 1.35vw, 19px);
+  line-height: 1.45;
+  color: #f0f0f0;
+}
+.overview-details {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(56px, 8vh, 90px);
+  transform: translateX(-50%);
+  width: min(840px, 76%);
+  text-align: center;
+  pointer-events: none;
+}
+.overview-specs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 6px 12px 9px;
+  gap: 8px;
+}
+.overview-specs::before, .overview-specs::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 10px;
+  border: 1px solid #ffffff80;
+}
+.overview-specs::before { left: 0; border-right: 0; border-radius: 4px 0 0 4px; }
+.overview-specs::after { right: 0; border-left: 0; border-radius: 0 4px 4px 0; }
+.overview-specs .spec { padding: 0; }
+.overview-specs .spec strong { font-size: clamp(22px, 2.4vw, 36px); font-weight: 600; }
+.overview-specs .spec span { display: block; margin-top: 5px; font-size: clamp(11px, 1.15vw, 15px); color: #e2e2e2; }
+.overview-note { margin-top: 9px; font-size: 11px; color: #c4c4c4; }
+.experience[data-view="overview"] .chapter-copy,
+.experience[data-view="chapter"] .overview-copy,
+.experience[data-view="chapter"] .overview-details {
+  visibility: hidden;
+  opacity: 0;
+}
+.experience[data-view="overview"] .stage__shade {
+  background: linear-gradient(180deg, #000b 0%, #0003 20%, transparent 36%, transparent 66%, #0008 84%, #000d 100%);
+}
+.chapter-nav {
+  top: 22%;
+  bottom: 17%;
+  right: var(--presentation-right);
+  height: auto;
+  transform: none;
+  gap: 9px;
+}
+.chapter-nav .progress-track { width: 1px; background: #ffffff28; }
+.chapter-nav .progress-track div { width: 1px; background: #f13740; }
+.chapter-nav #chapter-buttons {
+  width: 34px;
+  position: relative;
+  background: repeating-linear-gradient(to bottom, #ffffff35 0 1px, transparent 1px 9px) right center / 6px 100% no-repeat;
+}
+.chapter-nav .chapter-tick {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  display: block;
+  width: 34px;
+  height: 32px;
+}
+.chapter-tick::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 15px;
+  height: 1px;
+  background: #ffffff65;
+  transition: width .2s ease, background .2s ease;
+}
+.chapter-tick[aria-current="true"]::after, .chapter-tick:hover::after { width: 27px; background: #fff; }
+// Same unobtrusive scroll cue and functional progress track as the home showroom.
+.stage__bottom {
+  bottom: max(clamp(16px, 3vh, 38px), env(safe-area-inset-bottom));
+  left: var(--presentation-left);
+  right: var(--presentation-right);
+  display: grid;
+  gap: 9px;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.stage__bottom-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stage__hint { color: #eee; text-align: left; text-shadow: 0 1px 8px #000; }
+.stage__hint span { margin-left: 5px; }
+.stage__hint:hover, .stage__hint:active { color: #fff; }
+.stage__hint:focus-visible { outline-offset: 3px; }
+.stage-percent { font-variant-numeric: tabular-nums; color: #ddd; }
+.stage__track { height: 2px; background: #ffffff45; }
+.stage__track span { display: block; height: 100%; background: var(--red); transform: scaleX(var(--stage-progress, 0)); transform-origin: left; }
+.load-status { bottom: 58px; font-size: 11px; }
+@media (max-width: 700px) {
+  .presentation-header__link { font-size: 9px; letter-spacing: 0; }
+  .overview-copy { top: 15%; width: 86%; }
+  .overview-copy h1 { font-size: 38px; }
+  .overview-copy p { font-size: 14px; }
+  .overview-details { width: calc(100% - 74px); bottom: max(12%, 76px); }
+  .overview-specs { gap: 2px; padding-inline: 5px; }
+  .overview-specs .spec span { font-size: 10px; }
+  .chapter-nav { top: 29%; bottom: 25%; right: var(--presentation-right); gap: 4px; }
+  .chapter-nav #chapter-buttons, .chapter-nav .chapter-tick { width: 25px; }
+  .chapter-tick[aria-current="true"]::after, .chapter-tick:hover::after { width: 21px; }
+  .stage__bottom { font-size: 11px; bottom: max(14px, env(safe-area-inset-bottom)); }
+  .stage-percent { font-size: 10px; }
+}
+@media (max-height: 520px) and (min-width: 701px) {
+  .overview-copy { top: 52px; }
+  .overview-copy h1 { font-size: 28px; }
+  .overview-copy p { margin-top: 5px; font-size: 13px; }
+  .overview-details { bottom: 35px; }
+  .overview-specs .spec strong { font-size: 23px; }
+  .overview-note { margin-top: 3px; }
+  .stage__bottom { bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-intro-state="complete"] .reveal { transition: none; }
+  .chapter-nav { display: none; }
+}
+
+/* Cinematic typography — compact, technical copy, inspired by motorsport editorials. */
+.preview-intro__text,
+.overview-copy h1,
+.chapter-copy h2,
+.final h2 {
+  font-family: var(--font-ui, "Roboto", "Inter", "Segoe UI", Arial, sans-serif);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.chapter-copy {
+  width: min(440px, 33vw);
+  max-width: calc(100% - 2 * var(--gutter));
+  text-shadow: 0 2px 14px #0009;
+}
+.chapter-copy[data-side='right'] {
+  text-align: left;
+}
+.chapter-copy h2 {
+  font-size: clamp(25px, 2.2vw, 34px);
+  margin: 0 0 17px;
+  white-space: normal;
+  text-wrap: balance;
+}
+.chapter-copy p:last-child {
+  font-family: var(--font-ui, "Roboto", "Inter", "Segoe UI", Arial, sans-serif);
+  font-size: clamp(15px, 1.25vw, 19px);
+  font-weight: 400;
+  line-height: 1.48;
+  color: #eee;
+  max-width: none;
+}
+@media (max-width: 700px) {
+  .chapter-copy,
+  .chapter-copy[data-side='right'] {
+    width: auto;
+    max-width: none;
+  }
+  .chapter-copy h2 {
+    font-size: clamp(22px, 5.8vw, 28px);
+    margin-bottom: 12px;
+  }
+  .chapter-copy p:last-child {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+}
+@media (max-height: 520px) and (min-width: 701px) {
+  .chapter-copy h2 { font-size: 24px; margin-bottom: 9px; }
+  .chapter-copy p:last-child { font-size: 14px; line-height: 1.4; }
+}

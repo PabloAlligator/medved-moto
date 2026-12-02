@@ -1,0 +1,3 @@
+/* Shared typography: open-source Roboto, with Cyrillic and system fallback. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap");
+:root { --font-ui: "Roboto", "Inter", "Segoe UI", Arial, sans-serif; }

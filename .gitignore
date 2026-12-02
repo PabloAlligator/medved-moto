@@ -1,0 +1,60 @@
+# Dependencies and caches
+node_modules/
+.npm/
+.cache/
+.sass-cache/
+coverage/
+*.tsbuildinfo
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.ppk
+id_rsa*
+id_ed25519*
+
+# Original media (optimized assets in site/ are tracked)
+/media/source/
+
+# Local databases and backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.dump
+*.bak
+*.backup
+/backups/
+*.zip
+*.7z
+*.rar
+*.tar.gz
+
+# Internal working document (keep locally)
+/docs/roadmap.pdf
+
+# Logs, temporary files, local IDE and OS settings
+*.log
+logs/
+*.tmp
+*.swp
+*~
+/tmp/
+/temp/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Generated GitHub Pages output
+/dist-pages/
